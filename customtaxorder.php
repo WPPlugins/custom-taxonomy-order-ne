@@ -1,18 +1,18 @@
 <?php
 /*
-Plugin Name: Custom Taxonomy Order NE
-Plugin URI: http://products.zenoweb.nl/free-wordpress-plugins/custom-taxonomy-order-ne/
+Plugin Name: Custom Taxonomy Order
+Plugin URI: https://zenoweb.nl/
 Description: Allows for the ordering of categories and custom taxonomy terms through a simple drag-and-drop interface.
-Version: 2.9.0
+Version: 3.0.0
 Author: Marcel Pol
-Author URI: http://zenoweb.nl/
+Author URI: https://timelord.nl/
 License: GPLv2 or later
 Text Domain: custom-taxonomy-order-ne
 Domain Path: /lang/
 
 /*
 	Copyright 2011 - 2011  Drew Gourley
-	Copyright 2013 - 2017  Marcel Pol   (email: marcel@timelord.nl)
+	Copyright 2013 - 2019  Marcel Pol   (email: marcel@timelord.nl)
 
 	This program is free software; you can redistribute it and/or
 	modify it under the terms of the GNU General Public License
@@ -40,7 +40,7 @@ Domain Path: /lang/
 
 
 // Plugin Version
-define('CUSTOMTAXORDER_VER', '2.9.0');
+define('CUSTOMTAXORDER_VER', '3.0.0');
 
 
 function customtaxorder_register_settings() {
@@ -53,7 +53,7 @@ add_action('admin_init', 'customtaxorder_register_settings');
 function customtaxorder_update_settings() {
 	$options = customtaxorder_get_settings();
 	if ( isset($options['update']) ) {
-		echo '<div class="updated fade notice is-dismissible" id="message"><p>' . __('Custom Taxonomy Order NE settings', 'custom-taxonomy-order-ne') . ' ' . $options['update'] . '</p></div>';
+		echo '<div class="updated fade notice is-dismissible" id="message"><p>' . __('Custom Taxonomy Order settings', 'custom-taxonomy-order-ne') . ' ' . $options['update'] . '</p></div>';
 		unset($options['update']);
 		update_option('customtaxorder_settings', $options);
 	}
@@ -61,6 +61,7 @@ function customtaxorder_update_settings() {
 
 
 /*
+ * Get settings for ordering this taxonomy.
  * $customtaxorder_settings is an array with key: $taxonomy->name and value: setting (0, 1, 2).
  */
 function customtaxorder_get_settings() {
@@ -88,7 +89,9 @@ function customtaxorder_settings_validate($input) {
 	foreach ( $taxonomies as $taxonomy ) {
 		if ( $input[$taxonomy->name] != 1 ) {
 			if ( $input[$taxonomy->name] != 2 ) {
-				$input[$taxonomy->name] = 0; //default
+				if ( $input[$taxonomy->name] != 3 ) {
+					$input[$taxonomy->name] = 0; //default
+				}
 			}
 		}
 	}
@@ -104,18 +107,21 @@ function customtaxorder_taxonomies_validate($input) {
 	return $input;
 }
 
+
+/*
+ * Add all the admin menu pages.
+ */
 function customtaxorder_menu() {
 	$args = array( 'public' => true );
 	$output = 'objects';
 	$taxonomies = get_taxonomies($args, $output);
 
 	// Also make the link_category available if activated.
-	$linkplugin = "link-manager/link-manager.php";
-	include_once( ABSPATH . 'wp-admin/includes/plugin.php' );
-	if ( is_plugin_active($linkplugin) ) {
+	$active_plugins = get_option('active_plugins');
+	if ( in_array( 'link-manager/link-manager.php', $active_plugins ) ) {
 		$args = array( 'name' => 'link_category' );
-		$taxonomies2 = get_taxonomies( $args, $output );
-		$taxonomies = array_merge($taxonomies, $taxonomies2);
+		$link_category = get_taxonomies( $args, $output );
+		$taxonomies = array_merge($taxonomies, $link_category);
 	}
 
 	$taxonomies = customtaxorder_sort_taxonomies( $taxonomies );
@@ -237,7 +243,7 @@ function customtaxorder_update_order() {
 /*
  * Flush object cache when order is changed in taxonomy ordering plugin.
  *
- * Since 2.7.8
+ * @since 2.7.8
  *
  */
 function customtaxorder_flush_cache() {
@@ -247,24 +253,24 @@ add_action( 'customtaxorder_update_order', 'customtaxorder_flush_cache' );
 
 
 /*
- * customtaxorder_sub_query
- * Function to give an option for the list of sub-taxonomies
+ * Function to give dropdown options for the list of sub-terms.
  */
 function customtaxorder_sub_query( $terms, $tax ) {
 	$options = '';
-	foreach ( $terms as $term ) :
-		$subterms = get_term_children( $term->term_id, $tax );
-		if ( $subterms ) {
-			$options .= '<option value="' . $term->term_id . '">' . $term->name . '</option>';
+	if ( isset( $terms ) && is_array( $terms ) ) {
+		foreach ( $terms as $term ) {
+			$subterms = get_term_children( $term->term_id, $tax );
+			if ( $subterms ) {
+				$options .= '<option value="' . $term->term_id . '">' . $term->name . '</option>';
+			}
 		}
-	endforeach;
+	}
 	return $options;
 }
 
 
 /*
- * customtaxorder_apply_order_filter
- * Function to sort the standard WordPress Queries.
+ * Function to sort the standard WordPress Queries for terms.
  *
  * @return string t.orderby
  *
@@ -286,14 +292,16 @@ function customtaxorder_apply_order_filter( $orderby, $args ) {
 		$options[$taxonomy] = 0; // Default if it was not set in options yet.
 	}
 
-	if ( $args['orderby'] == 'term_order' ) {
+	if ( $args['orderby'] == 'term_order_' ) { // leave for now...
 		return 't.term_order';
-	} elseif ( $args['orderby'] == 'name' ) {
+	} elseif ( $args['orderby'] == 'name_' ) {
 		return 't.name';
-	} elseif ( $options[$taxonomy] == 1 && !isset($_GET['orderby']) ) {
+	} elseif ( $options[$taxonomy] == 1 && ! isset($_GET['orderby']) ) {
 		return 't.term_order';
-	} elseif ( $options[$taxonomy] == 2 && !isset($_GET['orderby']) ) {
+	} elseif ( $options[$taxonomy] == 2 && ! isset($_GET['orderby']) ) {
 		return 't.name';
+	} elseif ( $options[$taxonomy] == 3 && ! isset($_GET['orderby']) ) {
+		return 't.slug';
 	} else {
 		return $orderby;
 	}
@@ -323,6 +331,8 @@ function customtaxorder_get_terms_defaults( $query_var_defaults, $taxonomies ) {
 		$query_var_defaults['orderby'] = 'term_order';
 	} elseif ( $options[$taxonomy] == 2 ) {
 		$query_var_defaults['orderby'] = 'name';
+	} elseif ( $options[$taxonomy] == 3 ) {
+		$query_var_defaults['orderby'] = 'slug';
 	}
 
 	return $query_var_defaults;
@@ -338,13 +348,15 @@ add_filter('get_terms_defaults', 'customtaxorder_get_terms_defaults', 10, 2);
  * get_terms is used in wp_list_categories and get_terms functions.
  * get_the_terms is used in the the_tags function.
  * tag_cloud_sort is used in the wp_tag_cloud and wp_generate_tag_cloud functions (but then the get_terms filter here does nothing).
- * term_query_results is used in WP_Term_Query->get_terms() (probably in WP 4.9+).
+ * term_query_results is used in WP_Term_Query->get_terms() (will probably come in WP Next).
  *
  * Default sorting is by name (according to the codex).
  *
  */
 function customtaxorder_wp_get_object_terms_order_filter( $terms ) {
 	$options = customtaxorder_get_settings();
+
+	$terms_old_order = $terms;
 
 	if ( empty($terms) || ! is_array($terms) ) {
 		return $terms; // only work with an array of terms
@@ -390,6 +402,19 @@ function customtaxorder_wp_get_object_terms_order_filter( $terms ) {
 		}
 
 		usort($terms, 'customtax_cmp');
+
+		$terms_new_order = $terms;
+		/*
+		* Fires after term array has been ordered with usort.
+		* Please be aware that this can be triggered multiple times during a request.
+		*
+		* @since 2.9.4
+		*
+		* @param array $terms_new_order ordered array with instances of WP_Term_Query.
+		* @param array $terms_old_order original array with instances of WP_Term_Query.
+		*/
+		do_action( 'customtaxorder_terms_ordered', $terms_new_order, $terms_old_order );
+
 		return $terms;
 	}
 	return $terms;
@@ -430,16 +455,44 @@ add_filter('acf/format_value_for_api', 'customtaxorder_wp_get_object_terms_order
 function customtaxorder_order_categories( $categories ) {
 	$options = customtaxorder_get_settings();
 
+	$terms_old_order = $categories;
+
 	if ( !isset ( $options['category'] ) ) {
 		$options['category'] = 0; // default if not set in options yet
 	}
-	if ( $options['category'] == 1 && !isset($_GET['orderby']) ) {
+	if ( $options['category'] == 1 && ! isset($_GET['orderby']) ) {
 		usort($categories, 'customtax_cmp');
+
+		$terms_new_order = $categories;
+		/*
+		* Fires after term array has been ordered with usort.
+		* Please be aware that this can be triggered multiple times during a request.
+		*
+		* @since 2.9.4
+		*
+		* @param array $terms_new_order ordered array with instances of WP_Term_Query.
+		* @param array $terms_old_order original array with instances of WP_Term_Query.
+		*/
+		do_action( 'customtaxorder_terms_ordered', $terms_new_order, $terms_old_order );
+
 		return $categories;
 	}
 	return $categories;
 }
 add_filter( 'get_the_categories', 'customtaxorder_order_categories' );
+
+
+/*
+ * Set WooCommerce attribute terms to public so they can be sorted.
+ * Works for WooCommerce 3.0+
+ */
+function customtaxorder_woocommerce_attribute_taxonomies_public( $attribute_taxonomies ) {
+    foreach ( $attribute_taxonomies as $attribute_taxonomy ) {
+        $attribute_taxonomy->attribute_public = 1;
+    }
+    return $attribute_taxonomies;
+}
+add_filter( 'woocommerce_attribute_taxonomies', 'customtaxorder_woocommerce_attribute_taxonomies_public' );
 
 
 /*
@@ -475,9 +528,7 @@ function customtaxorder_about() {
 
 
 /*
- * customtaxorder_links
  * Add Settings link to the main plugin page
- *
  */
 function customtaxorder_links( $links, $file ) {
 	if ( $file == plugin_basename( dirname(__FILE__).'/customtaxorder.php' ) ) {
@@ -498,7 +549,6 @@ add_action('plugins_loaded', 'customtaxorder_load_lang');
 
 
 /*
- * customtaxorder_activate
  * Function called at activation time.
  */
 function _customtaxorder_activate() {
@@ -524,12 +574,32 @@ function customtaxorder_activate($networkwide) {
 register_activation_hook( __FILE__, 'customtaxorder_activate' );
 
 
+/*
+ * Install database tables for new blog on MultiSite.
+ * Deprecated action since WP 5.1.0.
+ *
+ */
 function customtaxorder_activate_new_site($blog_id) {
 	switch_to_blog($blog_id);
 	_customtaxorder_activate();
 	restore_current_blog();
 }
 add_action( 'wpmu_new_blog', 'customtaxorder_activate_new_site' );
+
+
+/*
+ * Install database tables for new blog on MultiSite.
+ * Used since WP 5.1.0.
+ * Do not use wp_insert_site, since the options table doesn't exist yet...
+ *
+ * @since 2.10.1
+ */
+function customtaxorder_wp_initialize_site( $blog ) {
+	switch_to_blog( $blog->id );
+	_customtaxorder_activate();
+	restore_current_blog();
+}
+add_action( 'wp_initialize_site', 'customtaxorder_wp_initialize_site' );
 
 
 // Include Settingspage
