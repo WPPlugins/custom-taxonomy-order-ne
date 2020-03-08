@@ -1,9 +1,9 @@
 <?php
 /*
 Plugin Name: Custom Taxonomy Order
-Plugin URI: https://zenoweb.nl/
+Plugin URI: https://wordpress.org/plugins/custom-taxonomy-order-ne/
 Description: Allows for the ordering of categories and custom taxonomy terms through a simple drag-and-drop interface.
-Version: 3.0.0
+Version: 3.0.1
 Author: Marcel Pol
 Author URI: https://timelord.nl/
 License: GPLv2 or later
@@ -12,7 +12,7 @@ Domain Path: /lang/
 
 /*
 	Copyright 2011 - 2011  Drew Gourley
-	Copyright 2013 - 2019  Marcel Pol   (email: marcel@timelord.nl)
+	Copyright 2013 - 2020  Marcel Pol   (email: marcel@timelord.nl)
 
 	This program is free software; you can redistribute it and/or
 	modify it under the terms of the GNU General Public License
@@ -40,7 +40,7 @@ Domain Path: /lang/
 
 
 // Plugin Version
-define('CUSTOMTAXORDER_VER', '3.0.0');
+define('CUSTOMTAXORDER_VER', '3.0.1');
 
 
 function customtaxorder_register_settings() {
@@ -392,7 +392,7 @@ function customtaxorder_wp_get_object_terms_order_filter( $terms ) {
 				$parents = get_ancestors( $term->term_id, $term->taxonomy, 'taxonomy' );
 				if ( is_array($parents) && ! empty($parents) ) {
 					$ancestor_ID = array_pop( $parents );
-					$ancestor_term = get_term($ancestor_ID);
+					$ancestor_term = get_term($ancestor_ID, $term->taxonomy);
 					if ( is_object($ancestor_term) && isset($ancestor_term->term_order) ) {
 						$float = floatval($term->term_order) + 10000;
 						$term->term_order = floatval( strval($ancestor_term->term_order) . '.' . strval($float) );

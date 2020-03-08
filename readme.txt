@@ -2,8 +2,8 @@
 Contributors: mpol
 Tags: term order, category order, taxonomy order, order
 Requires at least: 3.7
-Tested up to: 5.3
-Stable tag: 3.0.0
+Tested up to: 5.4
+Stable tag: 3.0.1
 License: GPLv2 or later
 
 
@@ -160,6 +160,10 @@ The WordPress menu completely left lists the different taxonomies.
 The left metabox lists the toplevel terms. Right (or below) are the sub-terms.
 
 == Changelog ==
+
+= 3.0.1 =
+* 2020-01-07
+* Add taxonomy parameter to get_term call for compatibility with WP 4.3.
 
 = 3.0.0 =
 * 2019-12-21
