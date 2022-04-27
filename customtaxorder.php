@@ -3,7 +3,7 @@
 Plugin Name: Custom Taxonomy Order
 Plugin URI: https://wordpress.org/plugins/custom-taxonomy-order-ne/
 Description: Allows for the ordering of categories and custom taxonomy terms through a simple drag-and-drop interface.
-Version: 3.4.1
+Version: 3.4.2
 Author: Marcel Pol
 Author URI: https://timelord.nl/
 License: GPLv2 or later
@@ -39,7 +39,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 
 // Plugin Version
-define('CUSTOMTAXORDER_VER', '3.4.1');
+define('CUSTOMTAXORDER_VER', '3.4.2');
 
 
 /*
@@ -235,23 +235,26 @@ function customtaxorder_wp_get_object_terms_order_filter( $terms ) {
 							if ( is_object($ancestor_term) && isset($ancestor_term->term_order) ) {
 
 								// calculate padding. Too much padding will have deep float calculations go wrong. See https://floating-point-gui.de/basic/
-								$args = array(
-									'orderby'    => 'term_order',
-									'order'      => 'ASC',
-									'hide_empty' => false,
-									'parent'     => $ancestor_id,
-								);
-								$sister_terms = get_term_children( $ancestor_id, $taxonomy );
-								if ( is_array( $sister_terms ) ) { // should always be an array, since this term does exist.
-									$count = count( $sister_terms );
-									if ( $count < 10 ) {
-										$padding = 0;
-									} else if ( $count < 100 ) {
-										$padding = 10;
-									} else if ( $count < 1000 ) {
-										$padding = 100;
-									} else if ( $count < 10000 ) {
-										$padding = 1000;
+								// Do not do this on admin dashboard, some WooCommerce pages are way too heavy with terms.
+								if ( ! is_admin() ) {
+									$args = array(
+										'orderby'    => 'term_order',
+										'order'      => 'ASC',
+										'hide_empty' => false,
+										'parent'     => $ancestor_id,
+									);
+									$sister_terms = get_term_children( $ancestor_id, $taxonomy );
+									if ( is_array( $sister_terms ) ) { // should always be an array, since this term does exist.
+										$count = count( $sister_terms );
+										if ( $count < 10 ) {
+											$padding = 0;
+										} else if ( $count < 100 ) {
+											$padding = 10;
+										} else if ( $count < 1000 ) {
+											$padding = 100;
+										} else if ( $count < 10000 ) {
+											$padding = 1000;
+										}
 									}
 								}
 								$rear_of_float .= (string) ($ancestor_term->term_order + $padding);
@@ -259,23 +262,26 @@ function customtaxorder_wp_get_object_terms_order_filter( $terms ) {
 						}
 
 						// calculate padding. Too much padding will have deep float calculations go wrong. See https://floating-point-gui.de/basic/
-						$args = array(
-							'orderby'    => 'term_order',
-							'order'      => 'ASC',
-							'hide_empty' => false,
-							'parent'     => $term->parent,
-						);
-						$sister_terms = get_term_children( $term->parent, $taxonomy );
-						if ( is_array( $sister_terms ) ) { // should always be an array, since this term does exist.
-							$count = count( $sister_terms );
-							if ( $count < 10 ) {
-								$padding = 0;
-							} else if ( $count < 100 ) {
-								$padding = 10;
-							} else if ( $count < 1000 ) {
-								$padding = 100;
-							} else if ( $count < 10000 ) {
-								$padding = 1000;
+						// Do not do this on admin dashboard, some WooCommerce pages are way too heavy with terms.
+						if ( ! is_admin() ) {
+							$args = array(
+								'orderby'    => 'term_order',
+								'order'      => 'ASC',
+								'hide_empty' => false,
+								'parent'     => $term->parent,
+							);
+							$sister_terms = get_term_children( $term->parent, $taxonomy );
+							if ( is_array( $sister_terms ) ) { // should always be an array, since this term does exist.
+								$count = count( $sister_terms );
+								if ( $count < 10 ) {
+									$padding = 0;
+								} else if ( $count < 100 ) {
+									$padding = 10;
+								} else if ( $count < 1000 ) {
+									$padding = 100;
+								} else if ( $count < 10000 ) {
+									$padding = 1000;
+								}
 							}
 						}
 						$rear_of_float .= (string) ($term->term_order + $padding);
