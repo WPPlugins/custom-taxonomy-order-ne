@@ -3,7 +3,7 @@ Contributors: mpol
 Tags: term order, category order, taxonomy order, order
 Requires at least: 3.7
 Tested up to: 5.9
-Stable tag: 3.4.0
+Stable tag: 3.4.1
 License: GPLv2 or later
 
 
@@ -212,6 +212,10 @@ The left metabox lists the toplevel terms. Right (or below) are the sub-terms.
 
 
 == Changelog ==
+
+= 3.4.1 =
+* 2022-04-27
+* Improve ordering nested sub-terms.
 
 = 3.4.0 =
 * 2022-03-14
