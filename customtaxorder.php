@@ -3,7 +3,7 @@
 Plugin Name: Custom Taxonomy Order
 Plugin URI: https://wordpress.org/plugins/custom-taxonomy-order-ne/
 Description: Allows for the ordering of categories and custom taxonomy terms through a simple drag-and-drop interface.
-Version: 3.4.2
+Version: 3.4.3
 Author: Marcel Pol
 Author URI: https://timelord.nl/
 License: GPLv2 or later
@@ -39,7 +39,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
 
 // Plugin Version
-define('CUSTOMTAXORDER_VER', '3.4.2');
+define('CUSTOMTAXORDER_VER', '3.4.3');
 
 
 /*
@@ -178,6 +178,7 @@ add_filter('get_terms_defaults', 'customtaxorder_get_terms_defaults', 10, 2);
  *
  */
 function customtaxorder_wp_get_object_terms_order_filter( $terms ) {
+
 	$options = customtaxorder_get_settings();
 
 	/*if ( is_admin() ) {
@@ -201,6 +202,8 @@ function customtaxorder_wp_get_object_terms_order_filter( $terms ) {
 		}
 		break; // just the first one :)
 	}
+
+	$terms_count = count( $terms );
 
 	if ( ! isset ( $options[$taxonomy] ) ) {
 		$options[$taxonomy] = 0; // default if not set in options yet
@@ -235,8 +238,8 @@ function customtaxorder_wp_get_object_terms_order_filter( $terms ) {
 							if ( is_object($ancestor_term) && isset($ancestor_term->term_order) ) {
 
 								// calculate padding. Too much padding will have deep float calculations go wrong. See https://floating-point-gui.de/basic/
-								// Do not do this on admin dashboard, some WooCommerce pages are way too heavy with terms.
-								if ( ! is_admin() ) {
+								// Do not do this with too many terms, some WooCommerce pages are way too heavy with terms.
+								if ( $terms_count < 700 ) {
 									$args = array(
 										'orderby'    => 'term_order',
 										'order'      => 'ASC',
@@ -262,8 +265,8 @@ function customtaxorder_wp_get_object_terms_order_filter( $terms ) {
 						}
 
 						// calculate padding. Too much padding will have deep float calculations go wrong. See https://floating-point-gui.de/basic/
-						// Do not do this on admin dashboard, some WooCommerce pages are way too heavy with terms.
-						if ( ! is_admin() ) {
+						// Do not do this with too many terms, some WooCommerce pages are way too heavy with terms.
+						if ( $terms_count < 700 ) {
 							$args = array(
 								'orderby'    => 'term_order',
 								'order'      => 'ASC',
