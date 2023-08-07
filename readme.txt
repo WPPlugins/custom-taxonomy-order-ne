@@ -1,11 +1,11 @@
 === Custom Taxonomy Order ===
 Contributors: mpol
 Tags: term order, category order, taxonomy order, order
-Requires at least: 3.7
-Tested up to: 6.0
-Stable tag: 3.4.3
+Requires at least: 4.1
+Tested up to: 6.3
+Stable tag: 3.4.4
 License: GPLv2 or later
-
+Requires PHP: 7.0
 
 Allows for the ordering of categories and custom taxonomy terms through a simple drag-and-drop interface
 
@@ -31,7 +31,7 @@ This plugin is compatible with [ClassicPress](https://www.classicpress.net).
 
 = Contributions =
 
-This plugin is also available in [GitLab](https://gitlab.com/toomanybicycles/custom-taxonomy-order-ne)
+This plugin is also available in [Codeberg](https://codeberg.org/cyclotouriste/custom-taxonomy-order-ne).
 
 
 == Installation ==
@@ -212,6 +212,12 @@ The left metabox lists the toplevel terms. Right (or below) are the sub-terms.
 
 
 == Changelog ==
+
+= 3.4.4 =
+* 2022-07-27
+* Use correct value for updating `term_relationships` table.
+  this should fix some reported issues where the problem was unclear.
+* On updating order, list the number of terms that were updated.
 
 = 3.4.3 =
 * 2022-04-30
