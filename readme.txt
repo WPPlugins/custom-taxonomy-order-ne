@@ -72,9 +72,16 @@ When you use default functions like get_terms or get_categories, this should not
 If you do need to, you can apply the sorting for the taxonomy by using:
 	'orderby' => 'term_order'.
 
+= I have a  lot of terms, should I use this plugin? =
+
+If you have more than 10,000 terms and want them all sorted, it can be CPU intensive.
+You want to test how much of an impact you see and decide if you really need this plugin.
+
 = I use get_term_children but the terms do not get sorted =
 
-This function only fetches the ID's of the terms, so it is impossible to sort them by term_order. If you do need the sort_order, use a function like get_terms with the 'child_of' parameter. That will fetch an array of WP_Term objects that can be sorted.
+This function only fetches the ID's of the terms, so it is impossible to sort them by term_order.
+If you do need the sort_order, use a function like get_terms with the 'child_of' parameter.
+That will fetch an array of WP_Term objects that can be sorted.
 
 = I have a custom taxonomy that uses the Tag Cloud functionality, but it doesn't sort like it should. =
 
@@ -216,6 +223,12 @@ The left metabox lists the toplevel terms. Right (or below) are the sub-terms.
 
 
 == Changelog ==
+
+= 4.0.3 =
+* 2025-
+* Verify Nonces correctly.
+* Add uninstall.php for cleanup after uninstall.
+* Set autoload explicitly for options.
 
 = 4.0.2 =
 * 2024-11-27

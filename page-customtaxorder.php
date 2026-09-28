@@ -255,7 +255,7 @@ function customtaxorder_update_order() {
 	/* Check Nonce */
 	$verified = false;
 	if ( isset($_POST['custom-taxonomy-order-ne-nonce']) ) {
-		$verified = wp_verify_nonce( $_POST['custom-taxonomy-order-ne-nonce'], 'custom-taxonomy-order-ne-nonce' );
+		$verified = wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['custom-taxonomy-order-ne-nonce'] ) ), 'custom-taxonomy-order-ne-nonce' );
 	}
 	if ( $verified == false ) {
 		// Nonce is invalid.
@@ -328,7 +328,7 @@ function customtaxorder_update_settings() {
 	/* Check Nonce */
 	$verified = false;
 	if ( isset($_POST['custom-taxonomy-order-ne-nonce']) ) {
-		$verified = wp_verify_nonce( $_POST['custom-taxonomy-order-ne-nonce'], 'custom-taxonomy-order-ne-nonce' );
+		$verified = wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['custom-taxonomy-order-ne-nonce'] ) ), 'custom-taxonomy-order-ne-nonce' );
 	}
 	if ( $verified == false ) {
 		// Nonce is invalid.
@@ -374,7 +374,7 @@ function customtaxorder_update_settings() {
 				if ( $taxonomy->name === $tax_name ) {
 
 					$options[$taxonomy->name] = $tax_setting;
-					$customtaxorder_settings = update_option( 'customtaxorder_settings', $options );
+					$customtaxorder_settings = update_option( 'customtaxorder_settings', $options, true );
 					delete_transient( 'customtaxorder_get_settings' );
 					echo '<div class="updated fade notice is-dismissible" id="message"><p>' . esc_html__('Settings have been saved', 'custom-taxonomy-order-ne') . '</p></div>';
 					return;

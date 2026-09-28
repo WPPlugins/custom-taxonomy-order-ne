@@ -1,7 +1,7 @@
 <?php
 /*
 Plugin Name: Custom Taxonomy Order
-Plugin URI: https://wordpress.org/plugins/custom-taxonomy-order-ne/
+Plugin URI: https://timelord.nl
 Description: Allows for the ordering of categories and custom taxonomy terms through a simple drag-and-drop interface.
 Version: 4.0.2
 Author: Marcel Pol

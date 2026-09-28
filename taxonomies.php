@@ -86,7 +86,7 @@ function customtaxorder_update_taxonomies() {
 	/* Check Nonce */
 	$verified = false;
 	if ( isset($_POST['custom-taxonomy-order-ne-nonce']) ) {
-		$verified = wp_verify_nonce( $_POST['custom-taxonomy-order-ne-nonce'], 'custom-taxonomy-order-ne-nonce' );
+		$verified = wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['custom-taxonomy-order-ne-nonce'] ) ), 'custom-taxonomy-order-ne-nonce' );
 	}
 	if ( $verified == false ) {
 		// Nonce is invalid.
@@ -104,7 +104,7 @@ function customtaxorder_update_taxonomies() {
 	if ( isset( $_POST['hidden-taxonomy-order'] ) && $_POST['hidden-taxonomy-order'] != '' ) {
 
 		$new_order = sanitize_text_field( $_POST['hidden-taxonomy-order'] );
-		update_option('customtaxorder_taxonomies', $new_order);
+		update_option( 'customtaxorder_taxonomies', $new_order, true );
 
 		echo '<div id="message" class="updated fade notice is-dismissible"><p>' . esc_html__('Order updated successfully.', 'custom-taxonomy-order-ne') . '</p></div>';
 	} else {
